@@ -139,7 +139,7 @@ body {
       <circle cx="150" cy="150" r="141" fill="white"/>
 
       <!-- rotating group (all segments + labels) -->
-      <g id="wg">
+      <g id="wg" style="transform-box:fill-box;transform-origin:50% 50%;-webkit-transform-box:fill-box;-webkit-transform-origin:50% 50%;">
 
         <!-- Seg 0: 0-60° — Namorar hoje (pink) -->
         <path d="M150,150 L150,10 A140,140 0 0,1 271.24,80 Z" fill="#e8547a" stroke="white" stroke-width="2"/>
@@ -234,17 +234,29 @@ body {
     ['O cosmos decidiu! 🌙', 'Nem o Disney é mais mágico que isso...'],
   ];
 
-  // Winner segments: 0, 2, 4 (all pink "Namorar hoje")
-  // Segment i center = i*60 + 30 degrees from top in wheel space
-  // To put segment i center at top (pointer), rotate wheel by -(i*60+30)
-  var winnerStops = [-30, -150, -270]; // one per winner segment
+  var winnerStops = [-30, -150, -270];
 
-  function setRot(deg) {
-    wg.setAttribute('transform', 'rotate(' + deg + ',150,150)');
+  function setTransition(on) {
+    var t = on ? 'transform 4.2s cubic-bezier(0.17,0.67,0.05,0.99)' : 'none';
+    wg.style.webkitTransition = t.replace('transform', '-webkit-transform');
+    wg.style.transition = t;
   }
 
-  function easeOut(t) {
-    return 1 - Math.pow(1 - t, 4);
+  function setRot(deg) {
+    var val = 'rotate(' + deg + 'deg)';
+    wg.style.webkitTransform = val;
+    wg.style.transform = val;
+  }
+
+  function onSpinEnd() {
+    spinning = false;
+    btn.disabled = false;
+    var msg = msgs[Math.floor(Math.random() * msgs.length)];
+    document.getElementById('result-emoji').textContent = '💑💋💕';
+    document.getElementById('result-title').textContent = msg[0];
+    document.getElementById('result-sub').textContent = msg[1];
+    card.classList.add('show');
+    confetti();
   }
 
   btn.addEventListener('click', function() {
@@ -257,38 +269,29 @@ body {
 
     var stopDeg = winnerStops[Math.floor(Math.random() * winnerStops.length)];
     var fullSpins = (5 + Math.floor(Math.random() * 4)) * 360;
-    // Spin backwards (counter-clockwise looks more natural on some wheels)
-    // Actually let's go positive (clockwise) but add full spins
-    // We want final position = stopDeg (normalized)
-    // From currentDeg, go forward fullSpins, adjust to land on stopDeg
     var target = currentDeg + fullSpins;
     var mod = ((stopDeg - target) % 360 + 360) % 360;
     target += mod;
+    currentDeg = target;
 
-    var start = currentDeg;
-    var totalRot = target - start;
-    var duration = 4000 + Math.random() * 800;
-    var startTime = null;
+    setTransition(false);
+    // Force reflow before enabling transition
+    void wg.getBoundingClientRect();
+    setTransition(true);
+    setRot(target);
 
-    function animate(ts) {
-      if (!startTime) startTime = ts;
-      var t = Math.min((ts - startTime) / duration, 1);
-      setRot(start + easeOut(t) * totalRot);
-      if (t < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        currentDeg = target;
-        spinning = false;
-        btn.disabled = false;
-        var msg = msgs[Math.floor(Math.random() * msgs.length)];
-        document.getElementById('result-emoji').textContent = '💑💋💕';
-        document.getElementById('result-title').textContent = msg[0];
-        document.getElementById('result-sub').textContent = msg[1];
-        card.classList.add('show');
-        confetti();
-      }
+    // Fallback timeout in case transitionend doesn't fire
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      setTransition(false);
+      onSpinEnd();
     }
-    requestAnimationFrame(animate);
+
+    wg.addEventListener('webkitTransitionEnd', finish);
+    wg.addEventListener('transitionend', finish);
+    setTimeout(finish, 5500);
   });
 
   function confetti() {
