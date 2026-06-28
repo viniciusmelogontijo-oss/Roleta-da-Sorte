@@ -225,12 +225,12 @@
 
   // Wheel segments: 3x "namorar" (always wins), 3x "prizes"
   const segments = [
-    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#f9b8d0', textColor: '#7a1535', winner: true },
-    { label: ['Bolsa', 'Louis Vuitton'], icon: '👜', color: '#f0dff0', textColor: '#6b3a6b', winner: false },
-    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#f9b8d0', textColor: '#7a1535', winner: true },
-    { label: ['Joia', 'Swarovski'], icon: '💎', color: '#ddeef9', textColor: '#294e7a', winner: false },
-    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#f9b8d0', textColor: '#7a1535', winner: true },
-    { label: ['Viagem', 'para a Disney'], icon: '🏰', color: '#fde8c8', textColor: '#7a4a10', winner: false },
+    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#e8547a', textColor: '#fff', winner: true },
+    { label: ['Bolsa', 'Louis Vuitton'], icon: '👜', color: '#c77dd8', textColor: '#fff', winner: false },
+    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#e8547a', textColor: '#fff', winner: true },
+    { label: ['Joia', 'Swarovski'], icon: '💎', color: '#5aa8e8', textColor: '#fff', winner: false },
+    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#e8547a', textColor: '#fff', winner: true },
+    { label: ['Viagem', 'para a Disney'], icon: '🏰', color: '#f0a030', textColor: '#fff', winner: false },
   ];
 
   const winnerMessages = [
@@ -278,8 +278,8 @@
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, R - 2, start, end);
       ctx.closePath();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 3;
       ctx.stroke();
 
       // Text & icon
