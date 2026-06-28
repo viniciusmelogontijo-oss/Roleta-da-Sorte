@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>A Roleta do Destino 💕</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@ body {
   overflow-x: hidden;
 }
 .hearts-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-.heart-float { position: absolute; animation: floatUp linear infinite; opacity: 0; }
+.heart-float { position: absolute; font-size: 18px; animation: floatUp linear infinite; opacity: 0; }
 @keyframes floatUp {
   0%   { transform: translateY(0) rotate(-10deg); opacity: 0; }
   10%  { opacity: 0.4; }
@@ -46,8 +46,12 @@ body {
   margin-bottom: 0.4rem;
 }
 .title-block p { font-size: 15px; color: #c26080; font-style: italic; font-weight: 300; }
-.wheel-wrap { position: relative; width: 300px; height: 300px; }
-.wheel-wrap svg { width: 100%; height: 100%; overflow: visible; }
+.wheel-wrap {
+  position: relative;
+  width: min(300px, 85vw);
+  height: min(300px, 85vw);
+}
+.wheel-wrap svg { width: 100%; height: 100%; display: block; }
 .pointer {
   position: absolute;
   top: -14px;
@@ -58,7 +62,6 @@ body {
   border-right: 13px solid transparent;
   border-top: 30px solid #b5294e;
   z-index: 10;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
 }
 #spin-btn {
   font-family: 'Playfair Display', serif;
@@ -74,8 +77,8 @@ body {
   box-shadow: 0 6px 24px rgba(181,41,78,0.35);
   -webkit-appearance: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-#spin-btn:active { transform: scale(0.97); }
 #spin-btn:disabled { opacity: 0.5; }
 .result-card {
   width: 100%;
@@ -95,16 +98,16 @@ body {
 .result-card p { font-size: 14px; color: #c26080; font-style: italic; font-weight: 300; }
 .confetti-piece {
   position: fixed;
-  border-radius: 2px;
-  animation: confettiFall 2.5s ease-in forwards;
+  border-radius: 50%;
+  animation: fall 2.5s ease-in forwards;
   pointer-events: none;
   z-index: 999;
 }
-@keyframes confettiFall {
+@keyframes fall {
   0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
   100% { transform: translateY(80vh) rotate(720deg); opacity: 0; }
 }
-.spin-count { font-size: 12px; color: #d8a0b8; font-style: italic; margin-top: -0.5rem; min-height: 18px; }
+.spin-count { font-size: 12px; color: #d8a0b8; font-style: italic; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -119,13 +122,85 @@ body {
 
   <div class="wheel-wrap">
     <div class="pointer"></div>
-    <svg id="wheel-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-      <!-- outer border rings -->
-      <circle cx="150" cy="150" r="148" fill="white" stroke="#e8a0be" stroke-width="5"/>
-      <circle cx="150" cy="150" r="143" fill="white" stroke="#f7c4d8" stroke-width="3"/>
-      <!-- rotating group -->
-      <g id="wheel-g"></g>
-      <!-- center dot on top -->
+    <!--
+      Wheel: 6 segments of 60° each. CX=150 CY=150 R=140
+      Corners (angle measured from top, clockwise):
+        0°  → (150, 10)
+        60° → (271.24, 80)
+        120°→ (271.24, 220)
+        180°→ (150, 290)
+        240°→ (28.76, 220)
+        300°→ (28.76, 80)
+    -->
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- outer decorative rings -->
+      <circle cx="150" cy="150" r="149" fill="#e8a0be"/>
+      <circle cx="150" cy="150" r="144" fill="#f7c4d8"/>
+      <circle cx="150" cy="150" r="141" fill="white"/>
+
+      <!-- rotating group (all segments + labels) -->
+      <g id="wg">
+
+        <!-- Seg 0: 0-60° — Namorar hoje (pink) -->
+        <path d="M150,150 L150,10 A140,140 0 0,1 271.24,80 Z" fill="#e8547a" stroke="white" stroke-width="2"/>
+        <!-- Seg 1: 60-120° — Bolsa LV (purple) -->
+        <path d="M150,150 L271.24,80 A140,140 0 0,1 271.24,220 Z" fill="#b36dd4" stroke="white" stroke-width="2"/>
+        <!-- Seg 2: 120-180° — Namorar hoje (pink) -->
+        <path d="M150,150 L271.24,220 A140,140 0 0,1 150,290 Z" fill="#e8547a" stroke="white" stroke-width="2"/>
+        <!-- Seg 3: 180-240° — Joia Swarovski (blue) -->
+        <path d="M150,150 L150,290 A140,140 0 0,1 28.76,220 Z" fill="#4a9fd4" stroke="white" stroke-width="2"/>
+        <!-- Seg 4: 240-300° — Namorar hoje (pink) -->
+        <path d="M150,150 L28.76,220 A140,140 0 0,1 28.76,80 Z" fill="#e8547a" stroke="white" stroke-width="2"/>
+        <!-- Seg 5: 300-360° — Viagem Disney (orange) -->
+        <path d="M150,150 L28.76,80 A140,140 0 0,1 150,10 Z" fill="#e09030" stroke="white" stroke-width="2"/>
+
+        <!-- Labels: each group rotated to midpoint of segment, text/icon at fixed position from top -->
+
+        <!-- Seg 0 mid=30° -->
+        <g transform="rotate(30,150,150)">
+          <text x="150" y="46" text-anchor="middle" font-size="18">💑</text>
+          <text x="150" y="80" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Namorar hoje</text>
+          <text x="150" y="93" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">com o marido</text>
+        </g>
+
+        <!-- Seg 1 mid=90° -->
+        <g transform="rotate(90,150,150)">
+          <text x="150" y="46" text-anchor="middle" font-size="18">👜</text>
+          <text x="150" y="80" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Bolsa</text>
+          <text x="150" y="93" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Louis Vuitton</text>
+        </g>
+
+        <!-- Seg 2 mid=150° -->
+        <g transform="rotate(150,150,150)">
+          <text x="150" y="46" text-anchor="middle" font-size="18">💑</text>
+          <text x="150" y="80" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Namorar hoje</text>
+          <text x="150" y="93" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">com o marido</text>
+        </g>
+
+        <!-- Seg 3 mid=210° -->
+        <g transform="rotate(210,150,150)">
+          <text x="150" y="46" text-anchor="middle" font-size="18">💎</text>
+          <text x="150" y="80" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Joia</text>
+          <text x="150" y="93" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Swarovski</text>
+        </g>
+
+        <!-- Seg 4 mid=270° -->
+        <g transform="rotate(270,150,150)">
+          <text x="150" y="46" text-anchor="middle" font-size="18">💑</text>
+          <text x="150" y="80" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Namorar hoje</text>
+          <text x="150" y="93" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">com o marido</text>
+        </g>
+
+        <!-- Seg 5 mid=330° -->
+        <g transform="rotate(330,150,150)">
+          <text x="150" y="46" text-anchor="middle" font-size="18">🏰</text>
+          <text x="150" y="80" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">Viagem</text>
+          <text x="150" y="93" text-anchor="middle" font-size="10" font-weight="bold" font-family="Lato,sans-serif" fill="white">para a Disney</text>
+        </g>
+
+      </g><!-- end #wg -->
+
+      <!-- center dot always on top -->
       <circle cx="150" cy="150" r="14" fill="#b5294e" stroke="white" stroke-width="3"/>
     </svg>
   </div>
@@ -142,154 +217,81 @@ body {
 
 <script>
 (function() {
-  var NS = 'http://www.w3.org/2000/svg';
-  var CX = 150, CY = 150, R = 140;
+  var wg = document.getElementById('wg');
+  var btn = document.getElementById('spin-btn');
+  var countEl = document.getElementById('spin-count');
+  var card = document.getElementById('result-card');
 
-  var segments = [
-    { lines: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#e8547a', winner: true },
-    { lines: ['Bolsa', 'Louis Vuitton'],       icon: '👜', color: '#b36dd4', winner: false },
-    { lines: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#e8547a', winner: true },
-    { lines: ['Joia', 'Swarovski'],            icon: '💎', color: '#4a9fd4', winner: false },
-    { lines: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#e8547a', winner: true },
-    { lines: ['Viagem', 'para a Disney'],      icon: '🏰', color: '#e09030', winner: false },
-  ];
-
-  var N = segments.length;
-  var STEP = 360 / N;
-  var wheelG = document.getElementById('wheel-g');
-
-  function svgEl(tag, attrs) {
-    var el = document.createElementNS(NS, tag);
-    for (var k in attrs) el.setAttribute(k, attrs[k]);
-    return el;
-  }
-
-  function slicePath(startDeg, endDeg, r) {
-    var s = (startDeg - 90) * Math.PI / 180;
-    var e = (endDeg - 90) * Math.PI / 180;
-    var x1 = CX + r * Math.cos(s), y1 = CY + r * Math.sin(s);
-    var x2 = CX + r * Math.cos(e), y2 = CY + r * Math.sin(e);
-    var large = (endDeg - startDeg > 180) ? 1 : 0;
-    return 'M' + CX + ',' + CY + ' L' + x1 + ',' + y1 +
-           ' A' + r + ',' + r + ' 0 ' + large + ',1 ' + x2 + ',' + y2 + 'Z';
-  }
-
-  for (var i = 0; i < N; i++) {
-    var startDeg = i * STEP;
-    var endDeg = startDeg + STEP;
-    var midDeg = startDeg + STEP / 2;
-    var seg = segments[i];
-
-    // Slice
-    wheelG.appendChild(svgEl('path', {
-      d: slicePath(startDeg, endDeg, R),
-      fill: seg.color,
-      stroke: 'white',
-      'stroke-width': '2.5'
-    }));
-
-    // Label group rotated to mid angle
-    var g = svgEl('g', { transform: 'rotate(' + midDeg + ',' + CX + ',' + CY + ')' });
-
-    // Icon near outer rim
-    var icon = svgEl('text', {
-      x: CX,
-      y: CY - R * 0.76,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'middle',
-      'font-size': '19'
-    });
-    icon.textContent = seg.icon;
-    g.appendChild(icon);
-
-    // Text lines in the middle of segment
-    seg.lines.forEach(function(line, li) {
-      var t = svgEl('text', {
-        x: CX,
-        y: CY - R * 0.44 + (li - 0.5) * 13,
-        'text-anchor': 'middle',
-        'dominant-baseline': 'middle',
-        'font-size': '10',
-        'font-weight': 'bold',
-        'font-family': 'Lato, sans-serif',
-        fill: 'white'
-      });
-      t.textContent = line;
-      g.appendChild(t);
-    });
-
-    wheelG.appendChild(g);
-  }
+  if (!wg || !btn) return;
 
   var currentDeg = 0;
   var spinning = false;
   var spinCount = 0;
 
-  var winnerMessages = [
+  var msgs = [
     ['O destino falou! 💋', 'Parece que o universo tem muito bom gosto...'],
     ['A sorte está do lado do amor! 💕', 'Quem precisa de bolsa quando tem romance?'],
     ['O cosmos decidiu! 🌙', 'Nem o Disney é mais mágico que isso...'],
   ];
 
+  // Winner segments: 0, 2, 4 (all pink "Namorar hoje")
+  // Segment i center = i*60 + 30 degrees from top in wheel space
+  // To put segment i center at top (pointer), rotate wheel by -(i*60+30)
+  var winnerStops = [-30, -150, -270]; // one per winner segment
+
   function setRot(deg) {
-    wheelG.setAttribute('transform', 'rotate(' + deg + ',' + CX + ',' + CY + ')');
+    wg.setAttribute('transform', 'rotate(' + deg + ',150,150)');
   }
 
-  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
 
-  document.getElementById('spin-btn').addEventListener('click', function() {
+  btn.addEventListener('click', function() {
     if (spinning) return;
     spinning = true;
-    this.disabled = true;
+    btn.disabled = true;
     spinCount++;
-    document.getElementById('spin-count').textContent =
-      spinCount > 1 ? (spinCount + 'ª tentativa... o destino é teimoso! 😏') : '';
-    document.getElementById('result-card').classList.remove('show');
+    countEl.textContent = spinCount > 1 ? (spinCount + 'ª tentativa... o destino é teimoso! 😏') : '';
+    card.classList.remove('show');
 
-    // Always land on a winner segment (0, 2 or 4 → "Namorar hoje")
-    var winIdx = [0, 2, 4][Math.floor(Math.random() * 3)];
-    // Segment i's center sits at: i*60 + 30 degrees from top in wheel coords
-    // To bring it to the pointer (top), we need to rotate by -(i*60+30)
-    var targetStop = -(winIdx * STEP + STEP / 2);
+    var stopDeg = winnerStops[Math.floor(Math.random() * winnerStops.length)];
     var fullSpins = (5 + Math.floor(Math.random() * 4)) * 360;
-    var target = currentDeg - fullSpins;
-    // Adjust mod 360 so we land exactly on targetStop
-    var diff = ((targetStop - target) % 360 + 360) % 360;
-    target -= (360 - diff);
+    // Spin backwards (counter-clockwise looks more natural on some wheels)
+    // Actually let's go positive (clockwise) but add full spins
+    // We want final position = stopDeg (normalized)
+    // From currentDeg, go forward fullSpins, adjust to land on stopDeg
+    var target = currentDeg + fullSpins;
+    var mod = ((stopDeg - target) % 360 + 360) % 360;
+    target += mod;
 
     var start = currentDeg;
     var totalRot = target - start;
     var duration = 4000 + Math.random() * 800;
     var startTime = null;
-    var btn = this;
 
     function animate(ts) {
       if (!startTime) startTime = ts;
       var t = Math.min((ts - startTime) / duration, 1);
-      var deg = start + easeOut(t) * totalRot;
-      setRot(deg);
+      setRot(start + easeOut(t) * totalRot);
       if (t < 1) {
         requestAnimationFrame(animate);
       } else {
         currentDeg = target;
         spinning = false;
         btn.disabled = false;
-        showResult();
+        var msg = msgs[Math.floor(Math.random() * msgs.length)];
+        document.getElementById('result-emoji').textContent = '💑💋💕';
+        document.getElementById('result-title').textContent = msg[0];
+        document.getElementById('result-sub').textContent = msg[1];
+        card.classList.add('show');
+        confetti();
       }
     }
     requestAnimationFrame(animate);
   });
 
-  function showResult() {
-    var msg = winnerMessages[Math.floor(Math.random() * winnerMessages.length)];
-    document.getElementById('result-emoji').textContent = '💑💋💕';
-    document.getElementById('result-title').textContent = msg[0];
-    document.getElementById('result-sub').textContent = msg[1];
-    document.getElementById('result-card').classList.add('show');
-    spawnConfetti();
-  }
-
-  function spawnConfetti() {
+  function confetti() {
     var colors = ['#f9b8d0','#b5294e','#f5c6e0','#e87fa8','#c26080'];
     for (var i = 0; i < 50; i++) {
       (function(i) {
@@ -298,36 +300,36 @@ body {
           c.className = 'confetti-piece';
           c.style.left = (15 + Math.random() * 70) + 'vw';
           c.style.top = (5 + Math.random() * 25) + 'vh';
-          c.style.background = colors[Math.floor(Math.random() * colors.length)];
-          c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-          c.style.width = (6 + Math.random() * 8) + 'px';
-          c.style.height = (6 + Math.random() * 8) + 'px';
-          c.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+          c.style.background = colors[i % colors.length];
+          c.style.width = (6 + (i % 3) * 3) + 'px';
+          c.style.height = c.style.width;
+          c.style.animationDuration = (1.5 + (i % 4) * 0.3) + 's';
           document.body.appendChild(c);
           setTimeout(function() { if (c.parentNode) c.parentNode.removeChild(c); }, 3000);
-        }, i * 30);
+        }, i * 35);
       })(i);
     }
   }
 
   // Floating hearts
   var bg = document.getElementById('hearts-bg');
-  var heartChars = ['💕','💗','💓','♥','💖','💝'];
-  for (var i = 0; i < 15; i++) {
-    (function(i) {
-      var h = document.createElement('span');
-      h.className = 'heart-float';
-      h.textContent = heartChars[i % heartChars.length];
-      h.style.left = (i * 7) + '%';
-      h.style.bottom = '-40px';
-      h.style.fontSize = (14 + (i % 3) * 6) + 'px';
-      var dur = 8 + (i % 5) * 2;
-      h.style.animationDuration = dur + 's';
-      h.style.animationDelay = (i * 0.8) + 's';
-      bg.appendChild(h);
-    })(i);
+  if (bg) {
+    var h = ['💕','💗','💓','♥','💖','💝'];
+    for (var i = 0; i < 14; i++) {
+      var span = document.createElement('span');
+      span.className = 'heart-float';
+      span.textContent = h[i % h.length];
+      span.style.left = (i * 7.5) + '%';
+      span.style.bottom = '-40px';
+      span.style.fontSize = (13 + (i % 4) * 5) + 'px';
+      var dur = 9 + (i % 6) * 1.5;
+      span.style.animationDuration = dur + 's';
+      span.style.animationDelay = (i * 0.7) + 's';
+      bg.appendChild(span);
+    }
   }
 })();
 </script>
+
 </body>
 </html>
