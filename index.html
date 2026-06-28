@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Roleta do Destino 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #fff0f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .heart-float {
+    position: absolute;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(-10deg); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.2; }
+    100% { transform: translateY(-110vh) rotate(10deg); opacity: 0; }
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .title-block { text-align: center; }
+  .title-block h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 7vw, 42px);
+    color: #b5294e;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+  }
+  .title-block p {
+    font-size: 15px;
+    color: #c26080;
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  /* Wheel */
+  .wheel-wrap {
+    position: relative;
+    display: inline-block;
+    filter: drop-shadow(0 8px 24px rgba(181,41,78,0.18));
+  }
+  #wheel {
+    display: block;
+    border-radius: 50%;
+    border: 6px solid #f7c4d8;
+    outline: 4px solid #e8a0be;
+  }
+
+  /* Pointer arrow at top */
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 34px solid #b5294e;
+    z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  }
+
+  .center-dot {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #b5294e;
+    border: 3px solid #fff;
+    z-index: 11;
+  }
+
+  /* Button */
+  #spin-btn {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #b5294e 0%, #e0608a 100%);
+    border: none;
+    border-radius: 999px;
+    padding: 0.85rem 3rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 24px rgba(181,41,78,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
+  }
+  #spin-btn:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(181,41,78,0.45); }
+  #spin-btn:active { transform: scale(0.97); }
+  #spin-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Result */
+  .result-card {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid #f5b8d0;
+    border-radius: 20px;
+    padding: 1.5rem 1.75rem;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    box-shadow: 0 4px 20px rgba(181,41,78,0.10);
+  }
+  .result-card.show { opacity: 1; transform: translateY(0); }
+  .result-emoji { font-size: 36px; margin-bottom: 0.5rem; }
+  .result-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #b5294e;
+    margin-bottom: 0.4rem;
+  }
+  .result-card p {
+    font-size: 14px;
+    color: #c26080;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Confetti burst on win */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 2.5s ease-in forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(80vh) rotate(720deg) scale(0.5); opacity: 0; }
+  }
+
+  .spin-count {
+    font-size: 12px;
+    color: #d8a0b8;
+    font-style: italic;
+    margin-top: -0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="hearts-bg"></div>
+
+<div class="page">
+  <div class="title-block">
+    <h1>💕 A Roleta<br>do Destino</h1>
+    <p>Gira e vê o que o universo reservou pra você...</p>
+  </div>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="320" height="320"></canvas>
+    <div class="center-dot"></div>
+  </div>
+
+  <button id="spin-btn">✨ Girar a Roleta ✨</button>
+  <div class="spin-count" id="spin-count"></div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-emoji" id="result-emoji"></div>
+    <h2 id="result-title"></h2>
+    <p id="result-sub"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Floating hearts background
+  const bg = document.getElementById('hearts-bg');
+  const heartChars = ['💕','💗','💓','♥','💖','💝'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart-float';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.bottom = '-40px';
+    h.style.fontSize = (14 + Math.random() * 16) + 'px';
+    const dur = 8 + Math.random() * 10;
+    h.style.animationDuration = dur + 's';
+    h.style.animationDelay = (Math.random() * dur) + 's';
+    bg.appendChild(h);
+  }
+
+  // Wheel segments: 3x "namorar" (always wins), 3x "prizes"
+  const segments = [
+    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#f9b8d0', textColor: '#7a1535', winner: true },
+    { label: ['Bolsa', 'Louis Vuitton'], icon: '👜', color: '#f0dff0', textColor: '#6b3a6b', winner: false },
+    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#f9b8d0', textColor: '#7a1535', winner: true },
+    { label: ['Joia', 'Swarovski'], icon: '💎', color: '#ddeef9', textColor: '#294e7a', winner: false },
+    { label: ['Namorar hoje', 'com o marido'], icon: '💑', color: '#f9b8d0', textColor: '#7a1535', winner: true },
+    { label: ['Viagem', 'para a Disney'], icon: '🏰', color: '#fde8c8', textColor: '#7a4a10', winner: false },
+  ];
+
+  const winnerMessages = [
+    ['O destino falou! 💋', 'Parece que o universo tem muito bom gosto...'],
+    ['A sorte está do lado do amor! 💕', 'Quem precisa de bolsa quando tem romance?'],
+    ['O cosmos decidiu! 🌙', 'Nem o Disney é mais mágico que isso...'],
+  ];
+
+  const N = segments.length;
+  const ARC = (2 * Math.PI) / N;
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const R = cx - 4;
+
+  let angle = Math.PI / 2; // start offset so top of wheel is between seams
+  let spinning = false;
+  let spinCount = 0;
+
+  function drawWheel(a) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw outer ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+
+    for (let i = 0; i < N; i++) {
+      const start = a + i * ARC;
+      const end = start + ARC;
+      const seg = segments[i];
+
+      // Slice fill
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R - 2, start, end);
+      ctx.closePath();
+      ctx.fillStyle = seg.color;
+      ctx.fill();
+
+      // Divider
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R - 2, start, end);
+      ctx.closePath();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Text & icon
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + ARC / 2);
+
+      // Icon
+      ctx.font = '20px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(seg.icon, R - 22, 6);
+
+      // Label lines
+      ctx.font = '500 10.5px Lato, sans-serif';
+      ctx.fillStyle = seg.textColor;
+      ctx.textAlign = 'right';
+      const lines = seg.label;
+      const lineH = 13;
+      const totalH = lines.length * lineH;
+      lines.forEach((line, li) => {
+        ctx.fillText(line, R - 46, -totalH / 2 + li * lineH + lineH * 0.75);
+      });
+
+      ctx.restore();
+    }
+
+    // Center circle
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+    ctx.fillStyle = '#b5294e';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  drawWheel(angle);
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function getWinnerStopAngle() {
+    // Always pick one of the 3 winner segments (indices 0, 2, 4)
+    const winnerIndices = [0, 2, 4];
+    const idx = winnerIndices[Math.floor(Math.random() * winnerIndices.length)];
+    // The segment center (in wheel coordinates) should end up at the top (angle = -PI/2 = pointing up)
+    // Pointer is at top. Wheel rotates clockwise, canvas angle 0 = right.
+    // Segment i spans from angle + i*ARC to angle + (i+1)*ARC
+    // We want the center of segment idx at -PI/2 (top).
+    // segCenter in local terms = idx * ARC + ARC/2
+    // We need: angle + segCenter = -PI/2 + 2k*PI
+    // So: angle = -PI/2 - segCenter + 2k*PI
+    const segCenter = idx * ARC + ARC / 2;
+    return -Math.PI / 2 - segCenter;
+  }
+
+  document.getElementById('spin-btn').addEventListener('click', function () {
+    if (spinning) return;
+    spinning = true;
+    this.disabled = true;
+    spinCount++;
+    document.getElementById('spin-count').textContent =
+      spinCount > 1 ? `${spinCount}ª tentativa... o destino é teimoso! 😏` : '';
+
+    // Hide result
+    const card = document.getElementById('result-card');
+    card.classList.remove('show');
+
+    const targetBase = getWinnerStopAngle();
+    // Add 5-8 full spins for drama
+    const fullSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+    // Normalize current angle and compute total rotation
+    const currentNorm = angle % (2 * Math.PI);
+    let target = targetBase + fullSpins;
+    // Make sure we always spin forward a lot
+    while (target < angle + fullSpins) target += 2 * Math.PI;
+
+    const duration = 4000 + Math.random() * 800;
+    const startAngle = angle;
+    const startTime = performance.now();
+    const totalRot = target - startAngle;
+
+    function animate(now) {
+      const t = Math.min((now - startTime) / duration, 1);
+      angle = startAngle + easeOut(t) * totalRot;
+      drawWheel(angle);
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        angle = target;
+        spinning = false;
+        document.getElementById('spin-btn').disabled = false;
+        showResult();
+      }
+    }
+    requestAnimationFrame(animate);
+  });
+
+  function showResult() {
+    const msgPair = winnerMessages[Math.floor(Math.random() * winnerMessages.length)];
+    document.getElementById('result-emoji').textContent = '💑💋💕';
+    document.getElementById('result-title').textContent = msgPair[0];
+    document.getElementById('result-sub').textContent = msgPair[1];
+    const card = document.getElementById('result-card');
+    card.classList.add('show');
+    spawnConfetti();
+  }
+
+  function spawnConfetti() {
+    const colors = ['#f9b8d0','#b5294e','#f5c6e0','#e87fa8','#fff0f5','#c26080'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = (20 + Math.random() * 60) + 'vw';
+        c.style.top = (10 + Math.random() * 20) + 'vh';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = (6 + Math.random() * 8) + 'px';
+        c.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+      }, i * 30);
+    }
+  }
+})();
+</script>
+</body>
+</html>
